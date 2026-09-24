@@ -1,0 +1,73 @@
+/* Custom luxury scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #FBFBFA;
+}
+::-webkit-scrollbar-thumb {
+  background: #D8D6CE;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #C5A880;
+}
+
+.bg-grid-subtle {
+  background-size: 44px 44px;
+  background-image: 
+    linear-gradient(to right, rgba(0, 0, 0, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.025) 1px, transparent 1px);
+}
+
+.glass-nav {
+  background: rgba(251, 251, 250, 0.86);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(226, 227, 231, 0.65);
+}
+
+.luxury-card {
+  background: #FFFFFF;
+  border: 1px solid rgba(24, 25, 29, 0.06);
+  box-shadow: 0 4px 20px -8px rgba(0, 0, 0, 0.02);
+  transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.luxury-card:hover {
+  border-color: rgba(197, 168, 128, 0.45);
+  box-shadow: 0 24px 44px -14px rgba(14, 15, 17, 0.06);
+  transform: translateY(-4px);
+}
+
+.app-badge-box {
+  transition: all 0.3s ease;
+}
+.app-badge-box:hover {
+  transform: translateY(-2px);
+  border-color: rgba(197, 168, 128, 0.7);
+  background: #FFFFFF;
+  box-shadow: 0 10px 25px -8px rgba(184, 151, 88, 0.15);
+}
+
+.ambient-glow {
+  position: absolute;
+  width: 580px;
+  height: 580px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(197, 168, 128, 0.075) 0%, rgba(251, 251, 250, 0) 70%);
+  pointer-events: none;
+  z-index: 0;
+  transform: translate(-50%, -50%);
+  transition: opacity 0.5s ease;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(22px);
+  transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+.reveal.active {
+  opacity: 1;
+  transform: translateY(0);
+}
