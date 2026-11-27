@@ -64,8 +64,8 @@ jobs:
           $msdeploy = "C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe"
           if (-not (Test-Path $msdeploy)) { $msdeploy = "C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe" }
 
-          $src  = "-source:contentPath=`"$((Resolve-Path dist).Path)`""
-          $dest = "-dest:contentPath=`"sss`",computerName=`"https://3.109.182.118:8172/msdeploy.axd?site=sss`",userName=`"$env:WD_USER`",password=`"$env:WD_PASS`",authType=`"Basic`""
+          $src  = "-source:contentPath="$((Resolve-Path dist).Path)""
+          $dest = "-dest:contentPath="sss",computerName="https://3.109.182.118:8172/msdeploy.axd?site=sss",userName="$env:WD_USER",password="$env:WD_PASS",authType="Basic""
 
           & $msdeploy -verb:sync $src $dest -allowUntrusted
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
