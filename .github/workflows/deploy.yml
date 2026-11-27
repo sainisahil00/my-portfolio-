@@ -1,0 +1,71 @@
+name: Test, Build and Deploy to IIS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check required files exist
+        run: |
+          for f in index.html style.css script.js sahil_saini_profile.jpg; do
+            test -f "$f" || { echo "Missing $f"; exit 1; }
+          done
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Validate HTML and JS syntax
+        run: |
+          npx --yes htmlhint index.html
+          node --check script.js
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build (copy site files into dist)
+        run: |
+          mkdir dist
+          cp index.html style.css script.js sahil_saini_profile.jpg dist/
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: site
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: site
+          path: dist
+
+      - name: Install Web Deploy
+        shell: powershell
+        run: choco install webdeploy -y --no-progress
+
+      - name: Deploy to IIS with msdeploy
+        shell: powershell
+        env:
+          WD_USER: ${{ secrets.WEBDEPLOY_USER }}
+          WD_PASS: ${{ secrets.WEBDEPLOY_PASS }}
+        run: |
+          $msdeploy = "C:\Program Files (x86)\IIS\Microsoft Web Deploy V3\msdeploy.exe"
+          if (-not (Test-Path $msdeploy)) { $msdeploy = "C:\Program Files\IIS\Microsoft Web Deploy V3\msdeploy.exe" }
+
+          $src  = "-source:contentPath=`"$((Resolve-Path dist).Path)`""
+          $dest = "-dest:contentPath=`"sss`",computerName=`"https://3.109.182.118:8172/msdeploy.axd?site=sss`",userName=`"$env:WD_USER`",password=`"$env:WD_PASS`",authType=`"Basic`""
+
+          & $msdeploy -verb:sync $src $dest -allowUntrusted
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
